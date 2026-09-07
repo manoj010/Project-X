@@ -1,0 +1,68 @@
+# Project X
+
+A personal developer workspace. This first slice implements Google/GitHub login with Supabase, PKCE callback handling, session restoration, error recovery, and logout. Notes, snippets, vault encryption, and data storage are not implemented yet.
+
+## Local development
+
+Use Node.js 22.12+ and pnpm. The system Node 8 installation is too old.
+
+```sh
+pnpm install --frozen-lockfile
+cp .env.example .env.local
+# Fill in the project URL and public publishable key (already configured on this machine).
+pnpm dev --port 5173 --strictPort
+```
+
+Open http://localhost:5173. `pnpm build` checks TypeScript and produces dist; `pnpm lint` checks source.
+
+## Supabase
+
+Project: Project-X (`ivuagwtxwdhbnxfhrztt`), organization manoj010, Mumbai.
+Dashboard: https://supabase.com/dashboard/project/ivuagwtxwdhbnxfhrztt
+
+In Authentication > URL Configuration:
+- Site URL: `http://localhost:5173`
+- Redirect URLs: `http://localhost:5173/auth/callback` and `http://127.0.0.1:5173/auth/callback`
+- Add exact production URLs when deploying. Configure the host to serve index.html for /auth/callback.
+
+In Authentication > Sign In / Providers, enable Google and GitHub using provider client IDs and client secrets. Provider secrets belong only in the Supabase dashboard, never VITE_ variables.
+
+Both providers use this authorization callback:
+`https://ivuagwtxwdhbnxfhrztt.supabase.co/auth/v1/callback`
+
+Google: create a Web application OAuth client in Google Cloud; configure the consent screen, localhost origin, and the callback above. Add test users while the consent app is in testing.
+GitHub: create an OAuth App at https://github.com/settings/developers with homepage http://localhost:5173 and the callback above.
+
+References:
+- https://supabase.com/docs/guides/auth/social-login/auth-google
+- https://supabase.com/docs/guides/auth/social-login/auth-github
+- https://supabase.com/docs/guides/auth/redirect-urls
+
+## Verification
+
+After enabling providers, test each sign-in in the same browser that starts the flow, reload to verify session restoration, and sign out. Test cancelled consent and expired callback codes. A direct anonymous visit must show login only.
+
+The browser session controls presentation only; database authorization is enforced by ownership-based RLS. Do not store secrets until the vault security design is implemented.
+
+## Notes
+
+The first workspace feature includes private note creation, editing with autosave, search across titles/content/tags, pinning, word counts, tags, and deletion with confirmation. The `public.notes` table grants Data API access only to `authenticated`, and every operation requires `auth.uid() = user_id` through RLS.
+
+Database migrations applied to the hosted project:
+
+- `20260906132853_create_private_notes`
+- `20260906133635_tighten_notes_table_grants`
+
+Anonymous REST access is denied at the table privilege layer. Snippets, Secrets, and Archive remain placeholders.
+
+## Verified setup — September 6, 2026
+
+- Supabase site URL and both localhost/127.0.0.1 callback URLs saved.
+- GitHub OAuth app: https://github.com/settings/applications/3838357
+- Google Cloud project: Project-X (`secret-cipher-507708-c7`), OAuth client Project-X Web.
+- Both provider secrets stored only in Supabase; Auth settings endpoint confirms Google and GitHub enabled.
+- Google sign-in completed successfully. Session persisted after reload. Logout returned to login and remained logged out after reload.
+- GitHub sign-in completed successfully and its session persisted after reload.
+- OAuth callbacks clean the authorization code from the browser URL after exchange.
+- Google consent app remains in testing mode; public release configuration is still pending.
+- Local application: http://127.0.0.1:5173. Source remains in D:\Project-X.
