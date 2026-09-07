@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { Archive, Check, ChevronDown, Code2, FileText, KeyRound, Layers, LogOut, MoreHorizontal, Plus, Search, Star, Trash2 } from 'lucide-react'
 import { supabase } from './supabase'
+import { Snippets } from './Snippets'
 
 type Note = {
   id: string
@@ -19,6 +20,7 @@ const noteSnapshot = (note: Note) => JSON.stringify([note.title, note.content, n
 const formatDate = (value: string) => new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(new Date(value))
 
 export function Workspace({ user, onLogout, loggingOut }: WorkspaceProps) {
+  const [view, setView] = useState<'notes' | 'snippets'>('notes')
   const [notes, setNotes] = useState<Note[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
   const [query, setQuery] = useState('')
@@ -122,8 +124,8 @@ export function Workspace({ user, onLogout, loggingOut }: WorkspaceProps) {
     <aside className="app-sidebar">
       <a className="brand compact" href="/"><span className="brand-icon"><Layers size={19}/></span><span>Project<span className="brand-x">X</span></span></a>
       <nav aria-label="Workspace navigation">
-        <button className="nav-item active"><FileText size={18}/> Notes <span>{notes.length}</span></button>
-        <button className="nav-item" disabled><Code2 size={18}/> Snippets <small>Soon</small></button>
+        <button className={`nav-item ${view === 'notes' ? 'active' : ''}`} onClick={() => setView('notes')}><FileText size={18}/> Notes <span>{notes.length}</span></button>
+        <button className={`nav-item ${view === 'snippets' ? 'active' : ''}`} onClick={() => setView('snippets')}><Code2 size={18}/> Snippets</button>
         <button className="nav-item" disabled><KeyRound size={18}/> Secrets <small>Soon</small></button>
         <button className="nav-item" disabled><Archive size={18}/> Archive</button>
       </nav>
@@ -132,6 +134,7 @@ export function Workspace({ user, onLogout, loggingOut }: WorkspaceProps) {
       <button className="signout-link" onClick={onLogout} disabled={loggingOut}><LogOut size={16}/>{loggingOut ? 'Signing out…' : 'Sign out'}</button>
     </aside>
 
+    {view === 'snippets' ? <Snippets user={user}/> : <>
     <section className="notes-panel">
       <header><div><p className="kicker">COLLECTION</p><h2>Notes</h2></div><button className="new-note" onClick={createNote} disabled={creating}><Plus size={17}/>{creating ? 'Creating…' : 'New note'}</button></header>
       <label className="search-box"><Search size={17}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search your notes…" aria-label="Search notes"/><kbd>⌘ K</kbd></label>
@@ -157,5 +160,6 @@ export function Workspace({ user, onLogout, loggingOut }: WorkspaceProps) {
         </article>
       </> : <div className="editor-empty"><span><FileText size={28}/></span><h2>{loading ? 'Opening your notes…' : 'Choose a note'}</h2><p>{loading ? 'Just a moment.' : 'Select a note from the list or create a new one.'}</p>{!loading && <button className="new-note" onClick={createNote}><Plus size={17}/>Create note</button>}</div>}
     </main>
+    </>}
   </div>
 }

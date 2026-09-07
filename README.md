@@ -1,6 +1,6 @@
 # Project X
 
-A personal developer workspace. This first slice implements Google/GitHub login with Supabase, PKCE callback handling, session restoration, error recovery, and logout. Notes, snippets, vault encryption, and data storage are not implemented yet.
+A personal developer workspace with Google/GitHub login, private notes, and a reusable code-snippet library backed by Supabase.
 
 ## Local development
 
@@ -21,9 +21,9 @@ Project: Project-X (`ivuagwtxwdhbnxfhrztt`), organization manoj010, Mumbai.
 Dashboard: https://supabase.com/dashboard/project/ivuagwtxwdhbnxfhrztt
 
 In Authentication > URL Configuration:
-- Site URL: `http://localhost:5173`
-- Redirect URLs: `http://localhost:5173/auth/callback` and `http://127.0.0.1:5173/auth/callback`
-- Add exact production URLs when deploying. Configure the host to serve index.html for /auth/callback.
+- Site URL: `https://project-x-lake-phi.vercel.app`
+- Redirect URLs include localhost, 127.0.0.1, and `https://project-x-lake-phi.vercel.app/auth/callback`
+- Vercel serves `index.html` for `/auth/callback` through the rewrite in `vercel.json`.
 
 In Authentication > Sign In / Providers, enable Google and GitHub using provider client IDs and client secrets. Provider secrets belong only in the Supabase dashboard, never VITE_ variables.
 
@@ -52,12 +52,13 @@ Database migrations applied to the hosted project:
 
 - `20260906132853_create_private_notes`
 - `20260906133635_tighten_notes_table_grants`
+- `20260907172420_create_private_snippets`
 
-Anonymous REST access is denied at the table privilege layer. Snippets, Secrets, and Archive remain placeholders.
+Anonymous REST access is denied at the table privilege layer. Snippets use the same private ownership model and add language selection, tags, search, pinning, autosave, and one-click copying. Secrets and Archive remain placeholders.
 
 ## Verified setup — September 6, 2026
 
-- Supabase site URL and both localhost/127.0.0.1 callback URLs saved.
+- Supabase production Site URL and localhost, 127.0.0.1, and Vercel callback URLs saved.
 - GitHub OAuth app: https://github.com/settings/applications/3838357
 - Google Cloud project: Project-X (`secret-cipher-507708-c7`), OAuth client Project-X Web.
 - Both provider secrets stored only in Supabase; Auth settings endpoint confirms Google and GitHub enabled.
