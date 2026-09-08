@@ -42,7 +42,7 @@ References:
 
 After enabling providers, test each sign-in in the same browser that starts the flow, reload to verify session restoration, and sign out. Test cancelled consent and expired callback codes. A direct anonymous visit must show login only.
 
-The browser session controls presentation only; database authorization is enforced by ownership-based RLS. Do not store secrets until the vault security design is implemented.
+The browser session controls presentation only; database authorization is enforced by ownership-based RLS.
 
 ## Notes
 
@@ -53,8 +53,15 @@ Database migrations applied to the hosted project:
 - `20260906132853_create_private_notes`
 - `20260906133635_tighten_notes_table_grants`
 - `20260907172420_create_private_snippets`
+- `20260908165116_create_encrypted_vault`
 
-Anonymous REST access is denied at the table privilege layer. Snippets use the same private ownership model and add language selection, tags, search, pinning, autosave, and one-click copying. Secrets and Archive remain placeholders.
+Anonymous REST access is denied at the table privilege layer. Snippets use the same private ownership model and add language selection, tags, search, pinning, autosave, and one-click copying.
+
+## Secrets Vault
+
+Vault fields are encrypted in the browser with AES-256-GCM before they reach Supabase. A user-provided master password derives the in-memory encryption key with PBKDF2-SHA-256 and 600,000 iterations. Supabase stores only per-user key-derivation parameters, an encrypted verifier, encrypted item payloads, nonces, timestamps, and ownership IDs. Master passwords and derived keys are never stored, and the vault locks on reload or after 10 minutes of inactivity. There is currently no password recovery or reset path.
+
+Archive remains a placeholder.
 
 ## Verified setup — September 6, 2026
 
