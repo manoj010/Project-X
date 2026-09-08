@@ -1,6 +1,6 @@
 # Project X
 
-A personal developer workspace with Google/GitHub login, private notes, and a reusable code-snippet library backed by Supabase.
+A private developer workspace with OAuth login, organized Markdown notes, reusable code snippets, a client-encrypted secrets vault, recovery tools, and portable backups backed by Supabase.
 
 ## Local development
 
@@ -54,6 +54,10 @@ Database migrations applied to the hosted project:
 - `20260906133635_tighten_notes_table_grants`
 - `20260907172420_create_private_snippets`
 - `20260908165116_create_encrypted_vault`
+- `20260908173846_add_archive_to_notes_and_snippets`
+- `20260908180006_add_collections_and_self_service_account_deletion`
+- `20260908180903_add_atomic_vault_key_rotation`
+- `20260908182206_harden_workspace_rpc_security`
 
 Anonymous REST access is denied at the table privilege layer. Snippets use the same private ownership model and add language selection, tags, search, pinning, autosave, and one-click copying.
 
@@ -61,7 +65,16 @@ Anonymous REST access is denied at the table privilege layer. Snippets use the s
 
 Vault fields are encrypted in the browser with AES-256-GCM before they reach Supabase. A user-provided master password derives the in-memory encryption key with PBKDF2-SHA-256 and 600,000 iterations. Supabase stores only per-user key-derivation parameters, an encrypted verifier, encrypted item payloads, nonces, timestamps, and ownership IDs. Master passwords and derived keys are never stored, and the vault locks on reload or after 10 minutes of inactivity. There is currently no password recovery or reset path.
 
-Archive remains a placeholder.
+## Complete workspace feature set
+
+- Notes: Markdown preview, checklists, collections, tags, pinned/date filters, search, keyboard shortcuts, autosave, archive, and Markdown export.
+- Snippets: syntax-highlighted preview, language-aware JSON formatting, extended languages, collections, tags, language/pinned/date filters, duplication, copying, archive, and file export.
+- Secrets: client-side AES-256-GCM encryption, password generation and strength feedback, favorites, configurable inactivity lock, atomic master-password rotation, and encrypted backup.
+- Archive: combined note/snippet search, type filtering, restore, and confirmed permanent deletion.
+- Settings: connection status, complete workspace JSON backup, privacy and terms text, and self-service account deletion.
+- Quality: explicit loading/error/offline states plus unit tests for formatting, password tools, and vault cryptography.
+
+Run `pnpm test` for the automated suite. Google OAuth remains in testing mode until the consent screen is submitted to Google for public verification.
 
 ## Verified setup — September 6, 2026
 
