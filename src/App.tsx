@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
-import { ArrowUpRight, Code2, KeyRound, Layers } from 'lucide-react'
+import { ArrowUpRight, Code2, FileText, KeyRound, Layers } from 'lucide-react'
 import { initializeAuth, supabase } from './supabase'
 import { Workspace } from './Workspace'
 import './App.css'
@@ -48,7 +48,7 @@ export default function App() {
   }
 
   if (loading) return <div className="loading-screen"><span className="brand-icon"><Layers size={21}/></span><p>Opening your space…</p></div>
-  if (user) return <Workspace user={user} onLogout={logout} loggingOut={busy === 'logout'} />
+  if (user) return <Workspace user={user} onLogout={logout} loggingOut={busy === 'logout'} logoutError={error} />
 
   return <div className="auth-shell">
     <aside className="auth-story">
@@ -56,10 +56,10 @@ export default function App() {
       <div className="story-content">
         <div className="eyebrow"><span/> A LITTLE SPACE FOR YOUR BIG IDEAS</div>
         <h1>Your next idea.<br/>Already <em>saved.</em></h1>
-        <p>A home for the notes, snippets, and little things<br/> you’ll thank yourself for keeping.</p>
-        <div className="code-preview" aria-label="Illustrative code snippet">
-          <div className="preview-header"><span><Code2 size={16}/> A snippet worth keeping</span><span>TS</span></div>
-          <pre><span className="muted">{'// Less searching. More building.\n'}</span><span className="purple">const</span>{' workspace = {\n  notes: '}<span className="green">'a spark of an idea'</span>{',\n  snippets: '}<span className="green">'your next shortcut'</span>{',\n  secrets: '}<span className="green">'a place of their own'</span>{'\n};'}</pre>
+        <p>A home for the notes, ideas, and little things<br/> you’ll thank yourself for keeping.</p>
+        <div className="code-preview" aria-label="Illustrative note">
+          <div className="preview-header"><span><FileText size={16}/> A note worth keeping</span><span>MD</span></div>
+          <pre><span className="muted">{'<!-- Less searching. More building. -->\n'}</span><span className="purple">## Workspace</span>{'\n- [x] '}<span className="green">a spark of an idea</span>{'\n- [ ] '}<span className="green">your next shortcut</span>{'\n- [ ] '}<span className="green">something to come back to</span></pre>
         </div>
       </div>
       <footer>MADE FOR THE WAY DEVELOPERS THINK.<span>⌘</span></footer>
