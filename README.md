@@ -1,19 +1,21 @@
 # Project X
 
-A private developer workspace with OAuth login, organized Markdown notes, reusable code snippets, a client-encrypted secrets vault, recovery tools, and portable backups backed by Supabase.
+A private developer workspace with OAuth login, organized Markdown notes, recovery tools, and portable backups backed by Supabase.
 
 ## Local development
 
-Use Node.js 22.12+ and pnpm. The system Node 8 installation is too old.
+Use Node.js 22.12+ and pnpm (the version is pinned in `package.json`).
 
 ```sh
 pnpm install --frozen-lockfile
 cp .env.example .env.local
-# Fill in the project URL and public publishable key (already configured on this machine).
+# Fill in the project URL and public publishable key.
 pnpm dev --port 5173 --strictPort
 ```
 
-Open http://localhost:5173. `pnpm build` checks TypeScript and produces dist; `pnpm lint` checks source.
+Open http://localhost:5173. Before pushing, run `pnpm lint`, `pnpm test`, and `pnpm build`; GitHub Actions runs the same checks and a production dependency audit.
+
+Vercel builds the app and applies the security headers in `vercel.json`. If the Supabase project moves to a custom domain, add it to `connect-src` there.
 
 ## Supabase
 
@@ -44,37 +46,24 @@ After enabling providers, test each sign-in in the same browser that starts the 
 
 The browser session controls presentation only; database authorization is enforced by ownership-based RLS.
 
-## Notes
+## Features
 
-The first workspace feature includes private note creation, editing with autosave, search across titles/content/tags, pinning, word counts, tags, and deletion with confirmation. The `public.notes` table grants Data API access only to `authenticated`, and every operation requires `auth.uid() = user_id` through RLS.
+- Notes: Markdown editor and preview, checklists, collections, tags, date filters, search, keyboard shortcuts, and Markdown export.
+- Pinned: a sidebar view of starred notes; new notes created there are pinned.
+- Archive: search, restore, and confirmed permanent deletion.
+- Settings (in the account menu at the bottom left): connection status, JSON backup, privacy and terms, and account deletion.
 
-Database migrations applied to the hosted project:
+## Saving
 
-- `20260906132853_create_private_notes`
-- `20260906133635_tighten_notes_table_grants`
-- `20260907172420_create_private_snippets`
-- `20260908165116_create_encrypted_vault`
-- `20260908173846_add_archive_to_notes_and_snippets`
-- `20260908180006_add_collections_and_self_service_account_deletion`
-- `20260908180903_add_atomic_vault_key_rotation`
-- `20260908182206_harden_workspace_rpc_security`
+Every changed note is autosaved, and failed saves are retried. Offline edits are kept in the open tab and saved on reconnect; the browser warns before the tab is closed with unsaved changes. They are not stored on disk. If a note was changed, archived, or deleted elsewhere, the app asks which version to keep instead of overwriting it.
 
-Anonymous REST access is denied at the table privilege layer. Snippets use the same private ownership model and add language selection, tags, search, pinning, autosave, and one-click copying.
+## Database
 
-## Secrets Vault
+The `public.notes` table is limited to `authenticated`, and row-level security requires `auth.uid() = user_id`. Migrations are in `supabase/migrations`. The two `create_private_notes` / `tighten_notes_table_grants` files were reconstructed from the application code; compare them with the hosted schema before relying on them to rebuild production.
 
-Vault fields are encrypted in the browser with AES-256-GCM before they reach Supabase. A user-provided master password derives the in-memory encryption key with PBKDF2-SHA-256 and 600,000 iterations. Supabase stores only per-user key-derivation parameters, an encrypted verifier, encrypted item payloads, nonces, timestamps, and ownership IDs. Master passwords and derived keys are never stored, and the vault locks on reload or after 10 minutes of inactivity. There is currently no password recovery or reset path.
+`20261230000000_drop_snippets_and_vault` removes the tables of the retired snippets and vault features and **permanently deletes their data**. It has not been applied to the hosted project.
 
-## Complete workspace feature set
-
-- Notes: Markdown preview, checklists, collections, tags, pinned/date filters, search, keyboard shortcuts, autosave, archive, and Markdown export.
-- Snippets: syntax-highlighted preview, language-aware JSON formatting, extended languages, collections, tags, language/pinned/date filters, duplication, copying, archive, and file export.
-- Secrets: client-side AES-256-GCM encryption, password generation and strength feedback, favorites, configurable inactivity lock, atomic master-password rotation, and encrypted backup.
-- Archive: combined note/snippet search, type filtering, restore, and confirmed permanent deletion.
-- Settings: connection status, complete workspace JSON backup, privacy and terms text, and self-service account deletion.
-- Quality: explicit loading/error/offline states plus unit tests for formatting, password tools, and vault cryptography.
-
-Run `pnpm test` for the automated suite. Google OAuth remains in testing mode until the consent screen is submitted to Google for public verification.
+Google OAuth remains in testing mode until the consent screen is submitted to Google for verification.
 
 ## Verified setup — September 6, 2026
 
